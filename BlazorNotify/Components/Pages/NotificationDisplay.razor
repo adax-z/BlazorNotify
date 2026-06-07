@@ -1,0 +1,41 @@
+﻿@page "/notifications"
+@rendermode InteractiveServer
+@inject BlazorNotify.Services.NotificationService NotifyService
+@inject BlazorNotify.Config.NotificationConfig Config
+
+<h3>Notification Display</h3>
+
+<button class="btn btn-primary mb-3" @onclick="LoadNotifications">Load Notifications</button>
+
+@if (notifications.Count > 0)
+{
+    @if (Config.NotificationStyle == "Compact")
+    {
+        <ul class="list-group">
+            @foreach (var n in notifications)
+            {
+                <li class="list-group-item py-1">@n</li>
+            }
+        </ul>
+    }
+    else
+    {
+        @foreach (var n in notifications)
+        {
+            <div class="card mb-2 p-3">
+                <h6>@n</h6>
+                <small class="text-muted">Priority: Normal | Source: System</small>
+            </div>
+        }
+    }
+}
+
+@code {
+    private List<string> notifications = new();
+
+    private async Task LoadNotifications()
+    {
+        notifications = await NotifyService.GetNotificationsAsync();
+        StateHasChanged();
+    }
+}
